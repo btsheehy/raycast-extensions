@@ -75,6 +75,7 @@ export function ServiceList() {
     >
       {filteredServices.map((service) => (
         <List.Item
+          id={service.id}
           key={service.id}
           title={service.name}
           subtitle={
