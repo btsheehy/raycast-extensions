@@ -139,7 +139,7 @@ async function getCustomerId(): Promise<string> {
 }
 
 export async function getServices(): Promise<FastlyService[]> {
-  const services = await fastlyFetch<FastlyService[]>("/service");
+  const services = await fastlyFetch<FastlyService[]>("/service?per_page=999");
   return services;
 }
 

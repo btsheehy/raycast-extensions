@@ -20,21 +20,17 @@ function getDashboardUrl(service: FastlyService) {
 export function ServiceList() {
   const [services, setServices] = useState<ServiceWithDomains[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [filteredServices, setFilteredServices] = useState<ServiceWithDomains[]>([]);
   const [searchText, setSearchText] = useState("");
 
   useEffect(() => {
     loadServices();
   }, []);
 
-  useEffect(() => {
-    filterServices(searchText);
-  }, [services, searchText]);
-
   async function loadServices() {
     try {
       setIsLoading(true);
       const servicesData = await getServices();
+      setServices(servicesData);
 
       const servicesWithDomains = await Promise.all(
         servicesData.map(async (service) => {
@@ -52,7 +48,6 @@ export function ServiceList() {
       );
 
       setServices(servicesWithDomains);
-      setFilteredServices(servicesWithDomains);
     } catch (error) {
       console.error("Error loading services:", error);
       await showToast({
@@ -65,21 +60,12 @@ export function ServiceList() {
     }
   }
 
-  function filterServices(query: string) {
-    if (!query) {
-      setFilteredServices(services);
-      return;
-    }
-
-    const searchLower = query.toLowerCase();
-    const filtered = services.filter((service) => {
-      const nameMatch = service.name.toLowerCase().includes(searchLower);
-      const domainMatch = service.domains?.some((domain) => domain?.toLowerCase().includes(searchLower));
-      return nameMatch || domainMatch;
-    });
-
-    setFilteredServices(filtered);
-  }
+  const searchLower = searchText.toLowerCase();
+  const filteredServices = services.filter((service) => {
+    const nameMatch = service.name.toLowerCase().includes(searchLower);
+    const domainMatch = service.domains?.some((domain) => domain?.toLowerCase().includes(searchLower));
+    return nameMatch || domainMatch;
+  });
 
   return (
     <List
